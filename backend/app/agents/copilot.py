@@ -17,6 +17,7 @@ from app.agents.tools import TOOLS, ToolResult, execute
 from app.core.config import get_settings
 from app.core.db import today, utcnow
 from app.core.errors import AppError
+from app.core.i18n import current_lang
 from app.integrations.ai.base import AIUnavailable
 from app.integrations.ai.ollama import OllamaProvider
 from app.models import RawMaterial
@@ -102,7 +103,7 @@ def _arguments(name: str, picked: dict, question: str) -> dict:
 
 def run(db: Session, question: str, history: list[dict], requested: str | None = None) -> Iterator[dict]:
     """Yields progress events, a partial payload when an LLM writes the text, then the final payload."""
-    lang = router.detect_language(question)
+    lang = router.detect_language(question, current_lang())
     fr = lang == "fr"
     provider = resolve_provider(requested)
     info = {"name": provider.name if provider else "demo", "model": provider.model if provider else None, "routing": "rules", "narrative": "template", "note": ""}

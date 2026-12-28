@@ -37,7 +37,7 @@ async function check(response: Response) {
     await fetch("/api/auth/logout", { method: "POST" });
     // A full reload on purpose: it drops every cached record of the expired session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
+    location.assign(`${process.env.NEXT_PUBLIC_DEMO === "1" ? "/api/auth/demo" : "/login"}?next=${encodeURIComponent(location.pathname + location.search)}`);
   }
   throw new ApiError(message, response.status);
 }

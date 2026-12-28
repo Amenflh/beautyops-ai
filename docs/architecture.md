@@ -76,4 +76,4 @@ The service does not know which one it uses. The API key is encrypted in the dat
 
 ## Tests
 
-172 Pytest tests run against a real PostgreSQL database, with a rollback after each one. They cover authentication, stock, products, batches, traceability, quality, dashboard, copilot, forecasts, agents, recall, Odoo and the public demo.
+182 Pytest tests run against a real PostgreSQL database, with a rollback after each one. They cover authentication, stock, products, batches, traceability, quality, dashboard, copilot, forecasts, agents, recall, Odoo and the public demo.

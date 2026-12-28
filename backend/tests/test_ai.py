@@ -36,6 +36,18 @@ def test_routing(question, tool):
     assert router.route(question, [], ["Panthenol"])[0][0] == tool
 
 
+@pytest.mark.parametrize("question,default,lang", [
+    ("Supprime le lot LOT-2026-014", "en", "fr"), ("Change le statut du lot LOT-2026-014", "en", "fr"), ("Stock de Panthénol", "en", "fr"),
+    ("Delete batch LOT-2026-014", "fr", "en"), ("Show the stock of Beurre de karité", "fr", "en"), ("stock niacinamide", "fr", "fr"), ("stock niacinamide", "en", "en")])
+def test_answer_language(question, default, lang):
+    assert router.detect_language(question, default) == lang
+
+
+@pytest.mark.parametrize("question,write", [("Change le statut du lot LOT-2026-014", True), ("Supprime le lot LOT-2026-014", True), ("Génère un rapport de direction", False)])
+def test_write_requests_are_recognised(question, write):
+    assert router.is_write_request(question) is write
+
+
 def test_routing_details():
     assert router.route("Which ingredients expire within 2 weeks?", [], [])[0][1] == {"days": 14}
     assert router.route("What is the quality status of it?", [f"Trace {BATCH}"], []) == [("get_quality_inspections", {"batch_number": BATCH})]

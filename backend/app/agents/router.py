@@ -13,9 +13,10 @@ SHORT_BATCH = re.compile(r"\b(?:batch|lot)\s*(?:n[o°]?\s*)?#?(\d{1,3})\b", re.I
 MATERIAL_LOT = re.compile(r"\b\d{3}-(?:\d{4}|[A-Z]{3})-\d{2}\b", re.I)
 PERIOD = re.compile(r"(\d{1,3})\s*(?:(?:derni[eè]re?s?|prochaine?s?|last|past|next)\s+)?(days?|jours?|j|weeks?|semaines?|months?|mois)\b", re.I)
 FRENCH = re.compile(
-    r"\b(quel(?:le)?s?|est|sont|les|des|du|une|mois|matieres?|lots? bloques?|montre|donne|resume|genere|combien|pourquoi|analyse[rz]?|fournisseurs?|qualite|retards?|rappeler|faut-il|que|qui|bonjour|dans|et)\b")
+    r"\b(quel(?:le)?s?|est|sont|les|des|du|une|mois|matieres?|lots? bloques?|montre|donne|resume|genere|combien|pourquoi|analyse[rz]?|fournisseurs?|qualite|retards?|rappeler|faut-il|que|qui|bonjour|dans|et|le|la|un|sur|pour|statut)\b")
+ENGLISH = re.compile(r"\b(what|which|how|why|who|when|show|the|is|are|do|does|we|of|in|for|my|all|list|batch(?:es)?|materials?|suppliers?)\b")
 WRITE = re.compile(r"^(?:please |can you |could you |peux-tu |pouvez-vous |merci de )?"
-                   r"(delete|remove|erase|modify|edit|update|approve|unblock|cancel|supprime|efface|modifie|approuve|debloque|annule|valide)", re.I)
+                   r"(delete|remove|erase|modify|edit|update|approve|unblock|cancel|supprime|efface|modifie|approuve|debloque|annule|valide|change|ajoute|mets)", re.I)
 # The first rule that matches wins, so the most specific ones come first.
 RULES: list[tuple[str, str]] = [
     ("get_agent_proposals", r"\bagents?\b|\bpropos(?:al|ition)s?\b|automation|automatisation"),
@@ -33,12 +34,16 @@ RULES: list[tuple[str, str]] = [
 ]
 
 
-def detect_language(text: str) -> str:
+def detect_language(text: str, default: str = "en") -> str:
+    """default: the language of the interface, for a question such as "stock LOT-2026-014"."""
     words = plain(text)
-    if len(FRENCH.findall(words)) >= 2:
+    french = len(FRENCH.findall(words))
+    if french >= 2:
         return "fr"
-    # An accent alone can come from a material name inside an English question.
-    return "fr" if re.search(r"[éèêàçù]", text) and not re.search(r"\b(what|which|how|show|the|is|are|do|we)\b", words) else "en"
+    # One French word or an accent can come from a material name inside an English question.
+    if ENGLISH.search(words):
+        return "en"
+    return "fr" if french or re.search(r"[éèêàçù]", text) else default
 
 
 def is_write_request(text: str) -> bool:
