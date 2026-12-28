@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+
+@theme static {
+  --ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #111827;
+  --color-navy-soft: #1c2637;
+  --color-emerald: #0f766e;
+  --color-emerald-deep: #0b5d57;
+  --color-sage: #ddebe5;
+  --color-sage-soft: #eff6f3;
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-track: #eef2f5;
+  --color-edge: #cfd7df;
+  --color-sage-2: #cfe2da;
+  --color-scrim: #111827;
+  --color-tip: #111827;
+
+  --color-ink: #18212f;
+  --color-ink-2: #4b5667;
+  --color-ink-3: #5f6a7a;
+  --color-line: #e4e9ee;
+  --color-line-2: #f0f3f6;
+
+  --color-good: #0b7a53;
+  --color-good-soft: #e3f4ec;
+  --color-warn: #9a5b00;
+  --color-warn-soft: #fdf1dc;
+  --color-bad: #b4232f;
+  --color-bad-soft: #fceaec;
+  --color-info: #3f51b5;
+  --color-info-soft: #eceffb;
+  --color-bad-deep: #961b26;
+
+  /* Fills under white text keep their depth in both themes; the same names used for text get lighter in the dark one. */
+  --background-color-emerald: #0f766e;
+  --background-color-emerald-deep: #0b5d57;
+  --background-color-bad: #b4232f;
+
+  /* Charts and status marks */
+  --color-chart-1: #0f8f7f;
+  --color-chart-2: #cf7a22;
+  --color-chart-3: #5b6bd6;
+  --color-chart-4: #c2477a;
+  --color-chart-5: #2f93c9;
+  --color-critical: #cc3b47;
+  --color-major: #dd8a3e;
+  --color-minor: #e9c46a;
+  --color-low: #d9822b;
+  --color-caution: #e0a33a;
+  --color-calm: #8e9be3;
+  --color-calm-2: #a3adb8;
+  --color-idle: #c5cdd6;
+  --color-range: #9fd6c4;
+  --color-axis: #6b7686;
+  --color-grid: #e9edf1;
+
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 1px 1px rgb(17 24 39 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(17 24 39 / 0.18), 0 2px 6px rgb(17 24 39 / 0.06);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Night shift. Only on screen: a page is always printed in the light theme. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-canvas: #0d1420;
+    --color-surface: #151e2e;
+    --color-track: #202b3e;
+    --color-edge: #3a4860;
+    --color-sage: #17393a;
+    --color-sage-2: #1f4a49;
+    --color-sage-soft: #182a34;
+    --color-scrim: #04070c;
+    --color-tip: #2b3950;
+    --color-emerald: #45b5a7;
+    --color-emerald-deep: #83d8cb;
+
+    --color-ink: #e9eef5;
+    --color-ink-2: #b8c3d1;
+    --color-ink-3: #92a0b3;
+    --color-line: #29364a;
+    --color-line-2: #202b3c;
+
+    --color-good: #62d2a4;
+    --color-good-soft: #143429;
+    --color-warn: #f0bd66;
+    --color-warn-soft: #382b15;
+    --color-bad: #ff9aa3;
+    --color-bad-soft: #3c1e27;
+    --color-info: #aab6f7;
+    --color-info-soft: #222b4d;
+
+    --color-chart-1: #1e9e8d;
+    --color-chart-2: #cf7f2e;
+    --color-chart-3: #7684e6;
+    --color-chart-4: #d45c8a;
+    --color-chart-5: #3b9bd0;
+    --color-critical: #dc4f5b;
+    --color-calm-2: #73829a;
+    --color-idle: #5b6a80;
+    --color-range: #2c6f66;
+    --color-axis: #92a0b3;
+    --color-grid: #243044;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 36px -8px rgb(0 0 0 / 0.65);
+  }
+}
+
+/* The new theme opens from the switch, like a lamp. */
+@keyframes lamp { from { clip-path: circle(0 at var(--lamp-x, 100%) var(--lamp-y, 0)); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: lamp 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+
+@layer base {
+  :root { color-scheme: light; }
+  * { border-color: var(--color-line); }
+  body { color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { letter-spacing: -0.012em; text-wrap: balance; }
+  button:not(:disabled), [role="button"], select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-emerald); outline-offset: 2px; }
+  ::selection { background: var(--color-sage); }
+  .recharts-surface:focus, .recharts-surface *:focus { outline: none; }
+}
+
+@layer components {
+  .select-chevron { background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237b8899' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.500 3.500 3.500 3.500-3.500'/%3E%3C/svg%3E") no-repeat right 8px center; }
+  .slider { appearance: none; height: 20px; background: linear-gradient(to right, var(--color-chart-1) var(--part), var(--color-track) var(--part)) center / 100% 6px no-repeat; border-radius: 3px; cursor: grab; }
+  .slider::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-surface); border: 5px solid var(--color-chart-1); box-shadow: var(--shadow-card); }
+  .slider::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--color-surface); border: 5px solid var(--color-chart-1); }
+  .slider:active { cursor: grabbing; }
+  .thin-scroll { position: relative; scrollbar-width: thin; scrollbar-color: var(--color-edge) transparent; }
+}
+
+/* Glazed laboratory tiles: one 64 px tile with a light edge and its grout, and a few tinted ones in a larger repeat. */
+body, .tiles { background: #f4f7f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='448' height='384'%3E%3Cdefs%3E%3Cpattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Crect width='64' height='64' fill='%23dfe7e8'/%3E%3Crect x='1' y='1' width='62' height='62' rx='1.500' fill='%23f7fafb'/%3E%3Cpath d='M2 62V2h60' fill='none' stroke='%23fff' stroke-width='1.500'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='448' height='384' fill='url(%23t)'/%3E%3Cg fill='%23ddebe5' fill-opacity='.62'%3E%3Cpath d='M65 1h62v62H65zM321 129h62v62h-62zM193 257h62v62h-62z'/%3E%3C/g%3E%3Cg fill='%23ddebe5' fill-opacity='.32'%3E%3Cpath d='M257 1h62v62h-62zM1 193h62v62H1zM385 257h62v62h-62zM129 129h62v62h-62z'/%3E%3C/g%3E%3C/svg%3E"); }
+@media screen {
+  [data-theme="dark"] body, [data-theme="dark"] .tiles { background: #0b111b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='448' height='384'%3E%3Cdefs%3E%3Cpattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Crect width='64' height='64' fill='%23080d15'/%3E%3Crect x='1' y='1' width='62' height='62' rx='1.500' fill='%230d1420'/%3E%3Cpath d='M2 62V2h60' fill='none' stroke='%23131c2a' stroke-width='1.500'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='448' height='384' fill='url(%23t)'/%3E%3Cg fill='%230f766e' fill-opacity='.13'%3E%3Cpath d='M65 1h62v62H65zM321 129h62v62h-62zM193 257h62v62h-62z'/%3E%3C/g%3E%3Cg fill='%230f766e' fill-opacity='.07'%3E%3Cpath d='M257 1h62v62h-62zM1 193h62v62H1zM385 257h62v62h-62zM129 129h62v62h-62z'/%3E%3C/g%3E%3C/svg%3E"); }
+}
+.tiles-dark { background: #111827 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cdefs%3E%3Cpattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Crect width='64' height='64' fill='%230c1220'/%3E%3Crect x='1' y='1' width='62' height='62' rx='1.500' fill='%23131b2b'/%3E%3Cpath d='M2 62V2h60' fill='none' stroke='%231a2436' stroke-width='1.500'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='256' height='256' fill='url(%23t)'/%3E%3Cg fill='%230f766e' fill-opacity='.13'%3E%3Cpath d='M129 65h62v62h-62zM1 193h62v62H1z'/%3E%3C/g%3E%3C/svg%3E"); }
+/* The menu: the same tiles, in the light of the theme. */
+.side { background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cdefs%3E%3Cpattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Crect width='64' height='64' fill='%23eef2f4'/%3E%3Crect x='1' y='1' width='62' height='62' rx='1.500' fill='%23fdfefe'/%3E%3Cpath d='M2 62V2h60' fill='none' stroke='%23fff' stroke-width='1.500'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='256' height='256' fill='url(%23t)'/%3E%3Cg fill='%23ddebe5' fill-opacity='.6'%3E%3Cpath d='M129 65h62v62h-62zM1 193h62v62H1z'/%3E%3C/g%3E%3C/svg%3E"); }
+@media screen { [data-theme="dark"] .side { background: #111827 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cdefs%3E%3Cpattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'%3E%3Crect width='64' height='64' fill='%230c1220'/%3E%3Crect x='1' y='1' width='62' height='62' rx='1.500' fill='%23131b2b'/%3E%3Cpath d='M2 62V2h60' fill='none' stroke='%231a2436' stroke-width='1.500'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='256' height='256' fill='url(%23t)'/%3E%3Cg fill='%230f766e' fill-opacity='.13'%3E%3Cpath d='M129 65h62v62h-62zM1 193h62v62H1z'/%3E%3C/g%3E%3C/svg%3E"); } }
+
+/* The menu scrolls on small screens without a bar that would push the selection aside. A short fade shows that it continues. */
+.side-scroll { scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 14px), transparent); }
+@keyframes page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .page-in { animation: page-in 0.24s ease-out; } }
+
+/* Login background: 7 shots of 5 s that dissolve in 1.4 s, 35 s in all. Opacity and transform run apart from the stacking order, so the graphics card plays them.
+   4 % = 1.4 s, 14.286 % = 5 s, 18.286 % = 6.4 s. The next shot appears above the one that ends. */
+@keyframes film-fade { 0% { opacity: 0; } 4%, 18.286% { opacity: 1; } 18.3%, 100% { opacity: 0; } }
+@keyframes film-order { 0%, 14.28% { z-index: 2; } 14.286%, 100% { z-index: 1; } }
+@keyframes film-move { 0% { transform: var(--film-from); } 18.3%, 100% { transform: var(--film-to); } }
+@keyframes film-caption { 0%, 2% { opacity: 0; } 4%, 14.286% { opacity: 1; } 16%, 100% { opacity: 0; } }
+.film-order, .film-fade, .film-move, .film-caption { animation: 35s linear var(--film-delay) infinite both; }
+.film-order { animation-name: film-order; animation-timing-function: step-end; }
+.film-fade { animation-name: film-fade; }
+.film-move { animation-name: film-move; will-change: transform; }
+.film-caption { animation-name: film-caption; }
+.film[data-paused] :is(.film-order, .film-fade, .film-move, .film-caption) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .film-order, .film-fade, .film-move, .film-caption { animation: none; }
+  :is(.film-order, .film-caption):not(:first-child) { display: none; }
+}
+
+/* One entrance only: the tiles of a photo swing into place when the page opens. */
+@keyframes tile-in { from { opacity: 0; transform: rotateX(-80deg); } }
+@media (prefers-reduced-motion: no-preference) { .tile-in { animation: tile-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; } }
+
+/* Only the 1.5 px edge of a card shows the light that follows the pointer. */
+.glow::after { content: ""; position: absolute; inset: -1px; z-index: 5; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(280px circle at var(--glow-x, 50%) var(--glow-y, 50%), var(--color-chart-1), transparent 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) { .glow:hover::after { opacity: 1; } }
+@media print { .glow::after { display: none; } }
+
+@keyframes flow { to { background-position: 56px 0; } }
+
+.liquid { background: linear-gradient(90deg, #14867b, #4fb3a6); }
+.liquid-lab { background: linear-gradient(90deg, #14867b, #4fb3a6 78%, #f0b957); }
+/* Light bands travelling along the pipe: this batch is moving. */
+.liquid-flow { background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38) 50%, transparent); background-size: 56px 100%; }
+@media (prefers-reduced-motion: no-preference) { .liquid-flow { animation: flow 1.6s linear infinite; } }
+
+@media print {
+  @page { margin: 14mm; }
+  body, .tiles, .tiles-dark { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-plain { overflow: visible !important; height: auto !important; padding: 0 !important; margin: 0 !important; }
+  .print-block { break-inside: avoid; }
+}

@@ -1,0 +1,45 @@
+name: beautyops
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-beautyops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beautyops_local}
+      POSTGRES_DB: ${POSTGRES_DB:-beautyops}
+    ports: ["127.0.0.1:5440:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    profiles: [full]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-beautyops}:${POSTGRES_PASSWORD:-beautyops_local}@db:5432/${POSTGRES_DB:-beautyops}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8010:8010", "[::1]:8010:8010"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8010/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  web:
+    build:
+      context: ./frontend
+      args: { API_URL: "http://api:8010" }
+    profiles: [full]
+    environment: { TZ: "${TZ:-Africa/Tunis}" }  # the server draws the same dates as the browser
+    ports: ["127.0.0.1:3010:3000", "[::1]:3010:3000"]  # Windows tries ::1 first for localhost
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:

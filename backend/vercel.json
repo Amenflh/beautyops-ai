@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "buildCommand": "python -m alembic upgrade head",
+  "crons": [{ "path": "/api/demo/refresh", "schedule": "0 0 * * *" }]
+}

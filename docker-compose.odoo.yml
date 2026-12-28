@@ -1,0 +1,32 @@
+# Optional: a local Odoo 18 to try the real connector (ODOO MODE).
+#   docker compose -f docker-compose.odoo.yml up -d
+# First start takes a few minutes. URL http://localhost:8069, database odoo_demo, user admin.
+name: beautyops-odoo
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres }
+    volumes: ["odoo-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 3s
+      retries: 20
+  odoo:
+    image: odoo:18
+    depends_on:
+      db: { condition: service_healthy }
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    # --init only until the modules are installed: running it again reloads the demo data and fails.
+    command:
+      - bash
+      - -c
+      - |
+        init="--init=contacts,stock,mrp,purchase"
+        installed=$$(PGPASSWORD=$$PASSWORD psql -h $$HOST -U $$USER -d odoo_demo -Atc "select count(*) from ir_module_module where state = 'installed' and name in ('contacts', 'stock', 'mrp', 'purchase')" 2>/dev/null)
+        [ "$$installed" = 4 ] && init=""
+        exec /entrypoint.sh --database=odoo_demo '--db-filter=^odoo_demo$$' $$init
+    ports: ["127.0.0.1:8069:8069"]
+    volumes: ["odoo-data:/var/lib/odoo"]
+volumes:
+  odoo-db:
+  odoo-data:
